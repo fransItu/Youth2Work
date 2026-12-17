@@ -1,0 +1,83 @@
+CREATE DATABASE IF NOT EXISTS youth2work CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE youth2work;
+CREATE TABLE IF NOT EXISTS users (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(120) NOT NULL,
+ email VARCHAR(254) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ role ENUM('candidate','employer','admin') NOT NULL DEFAULT 'candidate',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS profiles (
+ user_id BIGINT UNSIGNED PRIMARY KEY,
+ location VARCHAR(160) DEFAULT '', target_role VARCHAR(120) DEFAULT '', bio TEXT,
+ skills_json JSON NULL, employer_name VARCHAR(160) DEFAULT '',
+ employer_verified TINYINT(1) NOT NULL DEFAULT 0,
+ verification_status ENUM('not_applicable','not_submitted','pending','verified','rejected') NOT NULL DEFAULT 'not_applicable',
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS jobs (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ employer_id BIGINT UNSIGNED NOT NULL, company VARCHAR(160) NOT NULL,
+ title VARCHAR(160) NOT NULL, description TEXT NOT NULL, location VARCHAR(160) NOT NULL,
+ job_type VARCHAR(60) DEFAULT 'Full-time', skills_json JSON NOT NULL,
+ status ENUM('draft','published','closed') NOT NULL DEFAULT 'published',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE CASCADE,
+ INDEX(status), INDEX(employer_id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS applications (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ candidate_id BIGINT UNSIGNED NOT NULL, job_id BIGINT UNSIGNED NOT NULL,
+ status ENUM('submitted','reviewing','shortlisted','rejected','accepted') NOT NULL DEFAULT 'submitted',
+ cover_note TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY unique_application(candidate_id,job_id),
+ FOREIGN KEY (candidate_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS verification_requests (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED NOT NULL,
+ employer_name VARCHAR(160) NOT NULL,
+ status ENUM('pending','verified','rejected') NOT NULL DEFAULT 'pending',
+ submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, reviewed_at TIMESTAMP NULL,
+ reviewed_by BIGINT UNSIGNED NULL,
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL,
+ INDEX(status)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS documents (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, owner_id BIGINT UNSIGNED NOT NULL,
+ original_name VARCHAR(180) NOT NULL, stored_name VARCHAR(255) NOT NULL,
+ mime_type VARCHAR(120) NOT NULL, size_bytes INT UNSIGNED NOT NULL,
+ scan_status ENUM('pending','clean','rejected','error') NOT NULL DEFAULT 'pending',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
+ INDEX(owner_id), INDEX(scan_status)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS cv_analyses (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, candidate_id BIGINT UNSIGNED NOT NULL,
+ document_id BIGINT UNSIGNED NOT NULL, job_id BIGINT UNSIGNED NOT NULL,
+ analysis_text MEDIUMTEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (candidate_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE,
+ FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS external_jobs (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ title VARCHAR(160) NOT NULL,
+ company VARCHAR(160) NOT NULL,
+ location VARCHAR(160) NOT NULL,
+ job_type VARCHAR(60) NOT NULL DEFAULT 'Full-time',
+ description TEXT NOT NULL,
+ source_name VARCHAR(120) NOT NULL,
+ source_url VARCHAR(500) NOT NULL,
+ expires_at DATE NULL,
+ status ENUM('active','paused','expired') NOT NULL DEFAULT 'active',
+ created_by BIGINT UNSIGNED NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX(status), INDEX(expires_at), INDEX(created_at),
+ FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;

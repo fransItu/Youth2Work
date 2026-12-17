@@ -1,0 +1,18 @@
+USE youth2work;
+CREATE TABLE IF NOT EXISTS external_jobs (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ title VARCHAR(160) NOT NULL,
+ company VARCHAR(160) NOT NULL,
+ location VARCHAR(160) NOT NULL,
+ job_type VARCHAR(60) NOT NULL DEFAULT 'Full-time',
+ description TEXT NOT NULL,
+ source_name VARCHAR(120) NOT NULL,
+ source_url VARCHAR(500) NOT NULL,
+ expires_at DATE NULL,
+ status ENUM('active','paused','expired') NOT NULL DEFAULT 'active',
+ created_by BIGINT UNSIGNED NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX(status), INDEX(expires_at), INDEX(created_at),
+ FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;

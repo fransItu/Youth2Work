@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b75">
+  <title>You're offline · Youth2Work</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    body{min-height:100vh;display:grid;place-items:center;padding:24px;margin:0;background:var(--page-bg,#f5f7fb);color:var(--text,#182235)}
+    .offline-card{max-width:520px;width:100%;padding:clamp(24px,5vw,44px);border-radius:24px;background:var(--card-bg,#fff);box-shadow:0 18px 60px #10264a18;text-align:center}
+    .offline-mark{width:68px;height:68px;border-radius:20px;margin:0 auto 18px;display:grid;place-items:center;background:#173b75;color:#fff;font-size:30px;font-weight:800}
+    .offline-card p{line-height:1.65;color:var(--muted,#65738a)}
+    .offline-card a{display:inline-flex;margin-top:12px;padding:12px 18px;border-radius:12px;background:#173b75;color:white;text-decoration:none;font-weight:700}
+    @media(prefers-color-scheme:dark){html:not([data-theme="light"]) body{background:#101827;color:#edf2fa}.offline-card{background:#1b2638}.offline-card p{color:#b5c2d5}}
+  </style>
+</head>
+<body>
+  <main class="offline-card">
+    <div class="offline-mark">Y</div>
+    <h1>You're offline</h1>
+    <p>Youth2Work needs an internet connection to load jobs, applications, your account and the chatbot. Reconnect and try again. Your private account pages are never stored for offline viewing.</p>
+    <a href="./?page=home" onclick="location.reload();return false">Try again</a>
+  </main>
+</body>
+</html>
